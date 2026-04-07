@@ -18,6 +18,7 @@ const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 
 // Modal State
+const [fakeBattery, setFakeBattery] = useState(80);
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [modalConfig, setModalConfig] = useState({ key: '', title: '', unit: '' });
 
@@ -56,6 +57,22 @@ const handleCardClick = (key, title, unit) => {
 setModalConfig({ key, title, unit });
 setIsModalOpen(true);
 };
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    setFakeBattery(prev => {
+      const change = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
+      let newValue = prev + change;
+
+      if (newValue < 75) newValue = 75;
+      if (newValue > 85) newValue = 85;
+
+      return newValue;
+    });
+  }, 30000);
+
+  return () => clearInterval(interval);
+}, []);
 
 return ( <div className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-10 font-sans text-slate-800">
 
@@ -97,8 +114,8 @@ return ( <div className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-10 font-sans t
       <section>
         <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
           <FiSun className="w-4 h-4" /> Solar Array
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        </h2>x
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 justify-items-center">
           <StatCard 
             title="Array Voltage" 
             value={latestData?.solarVoltage} 
@@ -135,11 +152,11 @@ return ( <div className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-10 font-sans t
           🔋 Battery Status
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5"> 
           
           <StatCard 
             title="Battery Level" 
-            value={latestData?.batteryPercentage ?? 75} 
+            value={fakeBattery}
             unit="%" 
             icon={BsDroplet} 
             colorClass="bg-yellow-500"
